@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>☣ SSRP — Test Log System v2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ══ Toasts ══════════════════════════════════════════════════════════════════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ══ Import Modal ════════════════════════════════════════════════════════════ -->
+    <div class="modal-overlay hidden" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" data-i18n="app.import">Import Markdown Log</span>
+                <button class="btn btn-ghost btn-sm" onclick="UI.closeImport()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px" data-i18n="app.import_desc">
+                    Paste a YAML-frontmatter markdown log. Logs with matching IDs will be overwritten.
+                </p>
+                <textarea id="importTextarea" rows="13" data-i18n="toasts.import_pasted"
+                    placeholder="---&#10;id: ...&#10;scp: &quot;106&quot;&#10;---&#10;&#10;# SCP-106 Test Log..."></textarea>
+                <div class="flex gap-8 mt-12">
+                    <button class="btn btn-primary" onclick="UI.submitImport()"><span data-i18n="app.import">▶
+                            Import</span></button>
+                    <button class="btn btn-ghost" onclick="UI.closeImport()"><span
+                            data-i18n="app.cancel">Cancel</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Connection Error Overlay ════════════════════════════════════════════════ -->
+    <div class="modal-overlay hidden" id="errorOverlay" style="z-index: 3000; backdrop-filter: blur(10px);">
+        <div class="modal" style="border-color: var(--danger); max-width: 480px;">
+            <div class="modal-header" style="background: var(--danger); color: #fff;">
+                <span class="modal-title" style="color: #fff;">CORE CONNECTION FAILURE</span>
+            </div>
+            <div class="modal-body" style="text-align: center; padding: 30px 20px;">
+                <div style="font-size: 50px; margin-bottom: 15px;">📡❌</div>
+                <h2 style="font-family: var(--font-hud); color: var(--danger); margin-bottom: 10px; font-size: 18px;">LINK TO SITE SERVER LOST</h2>
+                <p style="font-size: 13px; color: var(--text); margin-bottom: 20px;">
+                    The system is unable to establish a secure handshake with the central database.
+                </p>
+                <div style="background: rgba(188, 0, 0, 0.1); border: 1px solid var(--danger); padding: 12px; border-radius: var(--radius-sm); text-align: left; margin-bottom: 25px;">
+                    <div style="font-family: var(--font-mono); font-size: 10px; color: var(--danger); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Error Diagnosis</div>
+                    <div id="errorType" style="font-weight: bold; color: var(--text-bright); font-size: 11px;">UNKNOWN_EXCEPTION</div>
+                    <div id="errorMessage" style="font-size: 11px; color: var(--text-mid); margin-top: 4px; word-break: break-all;">No additional data provided by terminal.</div>
+                </div>
+                <div class="flex gap-8" style="justify-content: center;">
+                    <button class="btn btn-primary" onclick="window.location.reload()"><span data-i18n="app.system_online">RETRY CONNECTION</span></button>
+                    <button class="btn btn-ghost" onclick="document.getElementById('errorOverlay').classList.add('hidden')">DISMISS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app">
+
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <!--  HEADER                                                                   -->
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <header class="site-header">
+            <div>
+                <div class="logo-mark" data-i18n="app.logo">☣ SSRP</div>
+                <div class="logo-sub" data-i18n="app.sub_logo">Test Log System — v2.0</div>
+                <div class="alarm-badge" id="currentAlarmDisplay">ALARM: None</div>
+                <div class="alarm-badge" id="currentThreatDisplay">THREAT: Low</div>
+                <div class="alarm-badge" id="currentCDCDisplay">CDC: Unknown</div>
+            </div>
+            <div class="flex gap-8">
+                <button class="btn btn-warning btn-sm pulse" onclick="Breach.showModal()"><span
+                        data-i18n="events.breach">⚠️ BREACH</span></button>
+                <button class="btn btn-info btn-sm" onclick="AlarmsMP.showModal()"><span
+                        data-i18n="events.alarms_mp">events.alarms_mp</span></button>
+                <button class="btn btn-info btn-sm" onclick="ThreatMP.showModal()"><span
+                        data-i18n="events.threat_mp">events.threat_mp</span></button>
+                <button class="btn btn-info btn-sm" onclick="CDCMP.showModal()"><span
+                        data-i18n="events.cdc_mp">events.cdc_mp</span></button>
+                <button class="btn btn-warning btn-sm" onclick="Nuke.showModal()"><span data-i18n="events.nuke">☢
+                        NUKE</span></button>
+                <button class="btn btn-info btn-sm" onclick="Broadcast.showModal()"><span
+                        data-i18n="events.broadcast">📡 BROADCAST</span></button>
+                <button class="btn btn-ghost btn-sm" onclick="UI.showImport()"><span data-i18n="app.import">⬆
+                        Import</span></button>
+                <button class="btn btn-primary btn-sm" onclick="Views.showCreate()"><span data-i18n="app.new_test_log">+
+                        New Test Log</span></button>
+            </div>
+        </header>
+
+        <!-- ══ Breach Modal ════════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="breachModal">
+            <div class="modal breach-highlight">
+                <div class="modal-header" style="background:var(--danger)">
+                    <span class="modal-title" style="color:#fff" data-i18n="events.breach_title">CONTAINMENT BREACH
+                        LOGGING</span>
+                    <button class="btn btn-ghost btn-sm" style="color:#fff" onclick="Breach.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="scp-search-wrap">
+                        <input type="text" class="scp-search-input" id="breachScpSearch"
+                            data-i18n="events.breach_placeholder" placeholder="Search breaching SCP…"
+                            oninput="Breach.filter()" onkeydown="Breach.keyNav(event)" autocomplete="off">
+                        <div class="scp-autocomplete hidden" id="breachAutocomplete"></div>
+                    </div>
+                    <div id="breachSelectedInfo" style="margin-top:12px"></div>
+                    <div class="flex gap-8 mt-12">
+                        <button class="btn btn-danger" onclick="Breach.submit()" data-i18n="events.log_breach">⬛ LOG
+                            BREACH</button>
+                        <button class="btn btn-ghost" onclick="Breach.closeModal()"
+                            data-i18n="app.cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Broadcast Modal ════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="broadcastModal">
+            <div class="modal" style="border-color:var(--info)">
+                <div class="modal-header" style="background:var(--bg-4)">
+                    <span class="modal-title" style="color:var(--info)" data-i18n="events.broadcast_title">SITE-WIDE
+                        BROADCAST LOGGING</span>
+                    <button class="btn btn-ghost btn-sm" onclick="Broadcast.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="field-label" data-i18n="form.notes">Broadcast Content</label>
+                        <textarea id="fBroadcastContent" rows="4" data-i18n="events.broadcast_placeholder"
+                            placeholder="Enter the broadcast message..."></textarea>
+                    </div>
+                    <div class="flex gap-8 mt-12">
+                        <button class="btn btn-info" onclick="Broadcast.submit()" data-i18n="events.log_broadcast">⬛ LOG
+                            BROADCAST</button>
+                        <button class="btn btn-ghost" onclick="Broadcast.closeModal()"
+                            data-i18n="app.cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Nuke Modal ══════════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="nukeModal">
+            <div class="modal" style="border-color:var(--warning)">
+                <div class="modal-header" style="background:var(--bg-4)">
+                    <span class="modal-title" style="color:var(--warning)" data-i18n="events.nuke_title">NUCLEAR WARHEAD
+                        CONTROL</span>
+                    <button class="btn btn-ghost btn-sm" onclick="Nuke.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-grid-2">
+                        <button class="btn btn-ghost"
+                            style="height:80px; flex-direction:column; border:1px solid var(--border-3)"
+                            onclick="Nuke.submit(I18n.t('events.nuke_opts.initialized'))">
+                            <span style="font-size:20px; color:var(--warning)">T-120s</span>
+                            <span style="font-size:10px" data-i18n="events.nuke_opts.initialized">Nuke
+                                Initialized</span>
+                        </button>
+                        <button class="btn btn-ghost"
+                            style="height:80px; flex-direction:column; border:1px solid var(--border-3)"
+                            onclick="Nuke.submit(I18n.t('events.nuke_opts.surface_sealed'))">
+                            <span style="font-size:20px; color:var(--info)">T-30s</span>
+                            <span style="font-size:10px" data-i18n="events.nuke_opts.surface_sealed">Surface Gate
+                                Sealed</span>
+                        </button>
+                        <button class="btn btn-ghost"
+                            style="height:80px; flex-direction:column; border:1px solid var(--border-3)"
+                            onclick="Nuke.submit(I18n.t('events.nuke_opts.exploded'))">
+                            <span style="font-size:20px; color:var(--danger)">T-0s</span>
+                            <span style="font-size:10px" data-i18n="events.nuke_opts.exploded">Nuke Exploded</span>
+                        </button>
+                        <button class="btn btn-ghost"
+                            style="height:80px; flex-direction:column; border:1px solid var(--border-3)"
+                            onclick="Nuke.submit(I18n.t('events.nuke_opts.autonuke'))">
+                            <span style="font-size:20px; color:var(--cd)">T-30s</span>
+                            <span style="font-size:10px" data-i18n="events.nuke_opts.autonuke">610 Autonuke</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Alarms Modal ═══════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="alarmsModal">
+            <div class="modal" style="border-color:var(--muted)">
+                <div class="modal-header" style="background:var(--bg-4)">
+                    <span class="modal-title" style="color:var(--muted)"><span data-i18n="events.alarms_title">ALARM STATE CONTROL</span></span>
+                    <button class="btn btn-ghost btn-sm" onclick="AlarmsMP.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-mid" style="margin-bottom:12px; color:var(--text-dim)" data-i18n="events.desc.alarms">events.desc.alarms</div>
+                    <div class="form-grid-2" id="alarmsGrid" style="gap:10px;">
+                        <!-- JS renders alarm buttons -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Threat Modal ═════════════════════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="threatModal">
+            <div class="modal" style="border-color:var(--muted)">
+                <div class="modal-header" style="background:var(--bg-4)">
+                    <span class="modal-title" style="color:var(--muted)"><span data-i18n="events.threat_title">THREAT LEVEL CONTROL</span></span>
+                    <button class="btn btn-ghost btn-sm" onclick="ThreatMP.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-mid" style="margin-bottom:12px; color:var(--text-dim)" data-i18n="events.desc.threats">events.desc.threats</div>
+                    <div class="form-grid-2" id="threatGrid" style="gap:10px;">
+                        <!-- JS renders threat buttons -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ CDC Modal ═════════════════════════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="cdcModal">
+            <div class="modal" style="border-color:var(--muted)">
+                <div class="modal-header" style="background:var(--bg-4)">
+                    <span class="modal-title" style="color:var(--muted)"><span data-i18n="events.cdc_title">CDC ALERT CONTROL</span></span>
+                    <button class="btn btn-ghost btn-sm" onclick="CDCMP.closeModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-mid" style="margin-bottom:12px; color:var(--text-dim)" data-i18n="events.desc.cdc">events.desc.cdc</div>
+                    <div class="form-grid-2" id="cdcGrid" style="gap:10px;">
+                        <!-- JS renders CDC buttons -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <!--  VIEW: DASHBOARD                                                           -->
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <div class="view active" id="viewDashboard">
+            <div class="status-bar">
+                <span><span class="dot"></span>SYSTEM ONLINE</span>
+                <span id="dashLogCount">Loading...</span>
+                <span id="dashDate"></span>
+            </div>
+
+            <div class="filter-bar">
+                <input type="text" id="filterSearch" placeholder="Search SCP / Researcher..."
+                    oninput="Dashboard.render()">
+                <select id="filterStatus" onchange="Dashboard.render()">
+                    <option value="">All Statuses</option>
+                    <option value="Success">Success</option>
+                    <option value="Aborted">Aborted</option>
+                    <option value="Failed">Failed</option>
+                </select>
+                <select id="filterClass" onchange="Dashboard.render()">
+                    <option value="">All Classes</option>
+                    <option value="safe">Safe</option>
+                    <option value="euclid">Euclid</option>
+                    <option value="keter">Keter</option>
+                </select>
+                <select id="filterAlarm" onchange="Dashboard.render()">
+                    <option value="">Any Alarm</option>
+                    <option value="Breach">Breach</option>
+                    <option value="Site Lockdown">Site Lockdown</option>
+                    <option value="Chaos Insurgency">Chaos Insurgency</option>
+                </select>
+                <label class="checkbox-item btn-sm"
+                    style="margin-left:auto; background: rgba(188, 0, 0, 0.05); border-color: rgba(188, 0, 0, 0.2);">
+                    <input type="checkbox" id="filterBreachOnly" onchange="Dashboard.render()">
+                    <div class="check-box"></div>
+                    <span class="check-label" style="color:var(--danger); font-weight:bold; font-size:10px;">⚠️ BREACHES
+                        ONLY</span>
+                </label>
+            </div>
+
+            <div class="log-grid" id="logGrid">
+                <div class="empty-state"><span class="big">☣</span>
+                    <p>Loading logs…</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <!--  VIEW: CREATE / EDIT                                                       -->
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <div class="view" id="viewCreate">
+            <div class="flex items-center justify-between mt-8" style="margin-bottom:16px">
+                <button class="btn btn-ghost btn-sm" onclick="Views.showDashboard()">← <span
+                        data-i18n="app.back">Back</span></button>
+                <span id="createTitle"
+                    style="font-family:var(--font-hud);font-size:16px;color:var(--accent);letter-spacing:3px">NEW TEST
+                    LOG</span>
+                <button class="btn btn-ghost btn-sm" onclick="Form.saveDraft()">💾 <span data-i18n="app.save_draft">Save
+                        Draft</span></button>
+            </div>
+
+            <!-- § 0 — SCP Subject -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title" data-i18n="form.scp_subject">§0 — SCP Subject</span>
+                    <span id="scpClassDisplay"></span>
+                </div>
+                <div class="section-body">
+                    <div class="scp-search-wrap">
+                        <input type="text" class="scp-search-input" id="scpSearchInput" data-i18n="form.scp_placeholder"
+                            placeholder="Search SCP number or name…" oninput="ScpSearch.filter()"
+                            onkeydown="ScpSearch.keyNav(event)" autocomplete="off">
+                        <div class="scp-autocomplete hidden" id="scpAutocomplete"></div>
+                    </div>
+                    <div id="scpIdentityBlock" style="margin-top:12px"></div>
+                </div>
+            </div>
+
+            <!-- § 1 — Pre-Start Config -->
+            <div class="section">
+                <div class="section-header"><span class="section-title" data-i18n="form.pre_start">§1 — Pre-Start
+                        Configuration</span></div>
+                <div class="section-body">
+                    <div id="clearanceDisplayRow" style="margin-bottom: 12px;">
+                        <label class="field-label" data-i18n="form.clearance_level">Subject Clearance Level</label>
+                        <div class="clearance-bar mt-8" id="clearanceBar"></div>
+                    </div>
+
+                    <hr class="divider">
+                    <label class="field-label" style="display:block;margin-bottom:8px"
+                        data-i18n="form.special_equipment">Special Equipment</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" id="fScramblers">
+                            <div class="check-box"></div><span class="check-label">📡 Scramblers</span>
+                        </label>
+                        <label class="checkbox-item"><input type="checkbox" id="fBag">
+                            <div class="check-box"></div><span class="check-label">👜 Bag</span>
+                        </label>
+                        <label class="checkbox-item"><input type="checkbox" id="fLavender">
+                            <div class="check-box"></div><span class="check-label">💜 Lavender</span>
+                        </label>
+                        <label class="checkbox-item"><input type="checkbox" id="fCage">
+                            <div class="check-box"></div><span class="check-label">🔒 Cage Needed</span>
+                        </label>
+                    </div>
+
+                    <hr class="divider">
+                    <label class="field-label" style="display:block;margin-bottom:10px"
+                        data-i18n="form.starting_alert">Starting Alert State</label>
+                    <div class="alert-rows" id="startAlertRows"><!-- JS rendered --></div>
+                </div>
+            </div>
+
+            <!-- § 2 — Personnel & Researcher -->
+            <div class="section">
+                <div class="section-header"><span class="section-title" data-i18n="form.personnel_researcher">§2 —
+                        Personnel & Researcher</span></div>
+                <div class="section-body">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="field-label" data-i18n="form.researcher_name">Researcher Name</label>
+                            <input type="text" id="fResearcher" placeholder="Dr. Surname" oninput="Form.updateSig()">
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" data-i18n="form.rank_title">Rank / Title</label>
+                            <input type="text" id="fRank" placeholder="Senior Researcher" oninput="Form.updateSig()">
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <div class="form-grid-4">
+                        <div class="form-group">
+                            <label class="field-label" style="color:var(--cd)">Class-D (CD)</label>
+                            <input type="number" id="fCd" value="1" min="0" max="99" onchange="Casualty.renderAll()">
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" style="color:var(--sd)">Security (SD)</label>
+                            <input type="number" id="fSd" value="2" min="0" max="99" onchange="Casualty.renderAll()">
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" style="color:var(--mtf)">MTF</label>
+                            <input type="number" id="fMtf" value="2" min="0" max="99" onchange="Casualty.renderAll()">
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" style="color:var(--rrt)">RRT</label>
+                            <input type="number" id="fRrt" value="0" min="0" max="99" onchange="Casualty.renderAll()">
+                        </div>
+                    </div>
+                    <hr class="divider">
+                    <div class="toggle-row">
+                        <label class="toggle"><input type="checkbox" id="fEthics"><span
+                                class="toggle-slider"></span></label>
+                        <span class="toggle-label" data-i18n="form.ethics_observer">Ethics Committee Observer
+                            Present</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- § 3 — Live Timer & Quick Alert Bar -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title" data-i18n="form.live_control">§3 — Live Test Control</span>
+                    <div class="flex gap-6">
+                        <button class="btn btn-primary btn-sm" id="btnStartTest" onclick="Timer.start()">▶ <span
+                                data-i18n="form.start_test">Start Test</span></button>
+                        <button class="btn btn-danger btn-sm hidden" id="btnStopTest" onclick="Timer.stop()">■ <span
+                                data-i18n="form.stop_test">Stop Test</span></button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="timer-section">
+                        <div class="timer-display" id="timerDisplay">00:00</div>
+                        <div class="timer-meta">
+                            <div class="status-line" id="timerStatus" data-i18n="form.timer_awaiting">AWAITING START
+                            </div>
+                            <div id="timerStartedAt" style="font-size:10px;color:var(--text-dim);margin-top:2px"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Alert Bar — active during test -->
+                    <div class="quick-alert-bar" id="quickAlertBar">
+                        <div class="alert-bar-title">
+                            <span class="live-dot inactive" id="liveAlertDot"></span>
+                            LIVE ALERT STATE — <span id="liveAlertStatus" style="color:var(--text-dim)">Changes auto-log
+                                when test is running</span>
+                        </div>
+                        <div class="alert-rows" id="liveAlertRows"><!-- JS rendered --></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- § 4 — Timeline -->
+            <div class="section">
+                <div class="section-header"><span class="section-title" data-i18n="form.timeline_events">§4 — Timeline
+                        Events</span></div>
+                <div class="section-body">
+                    <div class="tl-btn-grid" id="timelineButtons"><!-- JS rendered --></div>
+                    <hr class="divider">
+                    <div class="manual-row">
+                        <input type="text" id="fManualEntry" data-i18n="form.manual_placeholder"
+                            placeholder="Enter manual log entry…"
+                            onkeydown="if(event.key==='Enter')Timeline.addManual()">
+                        <button class="btn btn-sm" onclick="Timeline.addManual()">+ <span
+                                data-i18n="form.log_btn">Log</span></button>
+                    </div>
+                    <div class="activity-feed mt-12" id="activityFeed">
+                        <div class="text-mid" style="text-align:center;padding:16px;font-size:11px"
+                            data-i18n="dashboard.no_entries">No events logged.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- § 5 — Casualties -->
+            <div class="section">
+                <div class="section-header"><span class="section-title" data-i18n="form.casualties_performance">§5 —
+                        Casualties & Performance</span></div>
+                <div class="section-body">
+                    <div class="casualty-grid-v2">
+                        <div class="casualty-row-v2">
+                            <div class="casualty-label-v2">
+                                <span class="text-dim">CD</span> — <span
+                                    data-i18n="form.casualties.terminated">Terminated by Security</span>
+                                <span class="cap-num-v2" id="capSecUsed">0 / 0</span>
+                            </div>
+                            <div id="segTermSec"><!-- JS --></div>
+                        </div>
+
+                        <div class="casualty-row-v2">
+                            <div class="casualty-label-v2">
+                                <span class="text-dim">CD</span> — <span data-i18n="form.casualties.killed_scp">Killed
+                                    by SCP</span>
+                                <span class="cap-num-v2" id="capScpUsed">0 / 0</span>
+                            </div>
+                            <div id="segTermScp"><!-- JS --></div>
+                        </div>
+
+                        <div class="casualty-row-v2">
+                            <div class="casualty-label-v2">
+                                <span data-i18n="form.casualties.personnel_lost">Personnel Lost (SD/MTF/RRT)</span>
+                                <span class="cap-num-v2" id="capPersMax">0 / 0</span>
+                            </div>
+                            <div id="segPersonnelLost"><!-- JS --></div>
+                        </div>
+                    </div>
+
+                    <div class="survival-meter mt-14">
+                        <div class="survival-row">
+                            <label class="field-label" data-i18n="form.casualties.survival_rate">Survival Rate</label>
+                            <span class="survival-pct" id="survivalPct">100%</span>
+                        </div>
+                        <div class="survival-bar-wrap">
+                            <div class="survival-bar-fill" id="survivalBar"
+                                style="width:100%;background:var(--success)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- § 6 — Final Status & Signature -->
+            <div class="section">
+                <div class="section-header"><span class="section-title" data-i18n="form.final_status_sig">§6 — Final
+                        Status & Signature</span></div>
+                <div class="section-body">
+                    <label class="field-label" style="display:block;margin-bottom:8px"
+                        data-i18n="form.final_status">Final Test Status</label>
+                    <div id="finalStatusBar"><!-- JS --></div>
+
+                    <div class="substatus-section hidden" id="subStatusSection">
+                        <span class="substatus-label" data-i18n="form.sub_status">Sub-status / Reason</span>
+                        <div id="subStatusBar"><!-- JS --></div>
+                    </div>
+
+                    <hr class="divider">
+                    <div class="form-group">
+                        <label class="field-label" data-i18n="form.notes">Additional Notes</label>
+                        <textarea id="fNotes" rows="4" data-i18n="form.notes_placeholder"
+                            placeholder="Optional observations, anomalous behavior, debrief…"></textarea>
+                    </div>
+                    <hr class="divider">
+                    <div class="sig-block" id="sigBlock"><span class="text-dim">—</span></div>
+                    <div class="flex gap-8 mt-14">
+                        <button class="btn btn-primary" onclick="Form.submit()" data-i18n="app.submit">⬛ Submit Test
+                            Log</button>
+                        <button class="btn btn-ghost" onclick="Views.showDashboard()"
+                            data-i18n="app.cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /viewCreate -->
+
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <!--  VIEW: DETAIL                                                              -->
+        <!-- ══════════════════════════════════════════════════════════════════════════ -->
+        <div class="view" id="viewDetail">
+            <div class="flex items-center justify-between mt-8" style="margin-bottom:16px">
+                <button class="btn btn-ghost btn-sm" onclick="Views.showDashboard()">← <span
+                        data-i18n="app.back">Back</span></button>
+                <div class="flex gap-6">
+                    <button class="btn btn-sm" onclick="Detail.export()"><span data-i18n="app.export">⬇ Export
+                            .md</span></button>
+                    <button class="btn btn-sm" onclick="Detail.edit()"><span data-i18n="app.edit">✎ Edit</span></button>
+                    <button class="btn btn-danger btn-sm" onclick="Detail.delete()"><span data-i18n="app.delete">✕
+                            Delete</span></button>
+                </div>
+            </div>
+            <div id="detailContent"></div>
+        </div>
+
+    </div><!-- /#app -->
+
+    <script src="app.js"></script>
+</body>
+
+</html>

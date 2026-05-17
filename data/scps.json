@@ -1,0 +1,260 @@
+{
+  "008": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Zombie Plague"
+  },
+  "017": {
+    "class": "keter",
+    "clearance": 4,
+    "location": "cx",
+    "name": "Shadow Person"
+  },
+  "034": {
+    "class": "safe",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Obsidian Ritual Knife"
+  },
+  "035": {
+    "class": "keter",
+    "clearance": 3,
+    "location": "c2",
+    "name": "Possesive Mask"
+  },
+  "049": {
+    "class": "euclid",
+    "clearance": 4,
+    "location": "cx",
+    "name": "Plague Doctor"
+  },
+  "076-2": {
+    "class": "keter",
+    "clearance": -1,
+    "location": "lcx",
+    "name": "Able"
+  },
+  "087": {
+    "class": "euclid",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Stairwell"
+  },
+  "093": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Red Sea Object"
+  },
+  "096": {
+    "class": "euclid",
+    "clearance": 4,
+    "location": "lcx",
+    "name": "Shy Guy"
+  },
+  "106": {
+    "class": "keter",
+    "clearance": 4,
+    "location": "lcx",
+    "name": "The Old Man"
+  },
+  "120": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Teleporting Paddling Pool"
+  },
+  "148": {
+    "class": "euclid",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The 'Telekill' Alloy"
+  },
+  "173": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "The Sculpture"
+  },
+  "178": {
+    "class": "euclid",
+    "clearance": 0,
+    "location": "c1",
+    "name": "3D' Specs"
+  },
+  "207": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Cola Bottles"
+  },
+  "224": {
+    "class": "euclid",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Grandfather Clock"
+  },
+  "310": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Eternal Flame"
+  },
+  "323": {
+    "class": "euclid",
+    "clearance": 4,
+    "location": "cx",
+    "name": "Wendigo Skull"
+  },
+  "330": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Take Only Two"
+  },
+  "394": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Ear Candels"
+  },
+  "403": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Escalating Lighter"
+  },
+  "409": {
+    "class": "keter",
+    "clearance": 3,
+    "location": "c2",
+    "name": "Contagious Crystal"
+  },
+  "457": {
+    "class": "keter",
+    "clearance": 4,
+    "location": "cx",
+    "name": "Burning Man"
+  },
+  "498": {
+    "class": "safe",
+    "clearance": 2,
+    "location": "c1",
+    "name": "11 Minute Snooze"
+  },
+  "517": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Grammie Knows"
+  },
+  "569": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Skulls"
+  },
+  "610": {
+    "class": "keter",
+    "clearance": -1,
+    "location": "lcx",
+    "name": "The Flesh that Hates"
+  },
+  "701": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "The Hanged King's Tragedy"
+  },
+  "714": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Jade Ring"
+  },
+  "860": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Blue Key"
+  },
+  "902": {
+    "class": "keter",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Final Countdown"
+  },
+  "914": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Clockworks"
+  },
+  "939": {
+    "class": "keter",
+    "clearance": 4,
+    "location": "cx",
+    "name": "With Many Voices"
+  },
+  "999": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Tickle Monster"
+  },
+  "1025": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Encyclopedia of Diseases"
+  },
+  "1056": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Re-size It!"
+  },
+  "1139": {
+    "class": "euclid",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Broken Tongue"
+  },
+  "1162": {
+    "class": "safe",
+    "clearance": 1,
+    "location": "c2",
+    "name": "A Hole in the Wall"
+  },
+  "1193": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "Buried Giant"
+  },
+  "1499": {
+    "class": "safe",
+    "clearance": 0,
+    "location": "c1",
+    "name": "The Gas Mask"
+  },
+  "2006": {
+    "class": "keter",
+    "clearance": 4,
+    "location": "cx",
+    "name": "Too Spooky"
+  },
+  "2059": {
+    "class": "euclid",
+    "clearance": 2,
+    "location": "c2",
+    "name": "Wall of Flesh"
+  },
+  "2521": {
+    "class": "keter",
+    "clearance": 2,
+    "location": "c2",
+    "name": "●●|●●●●●|●●|●"
+  }
+}

@@ -1,0 +1,7 @@
+android
+node_modules
+assets
+*logs
+*config*
+package-lock.json
+*.cmd
