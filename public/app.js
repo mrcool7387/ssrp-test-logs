@@ -4,7 +4,7 @@
 // I18N SYSTEM
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const API_BASE = (
+let API_BASE = (
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
     window.location.protocol === 'capacitor:' ||
@@ -12,6 +12,25 @@ const API_BASE = (
 ) ? 'http://127.0.0.1:3000' : '';
 
 console.log('CORE: API_BASE set to', API_BASE || '(relative)');
+
+function toggleErrorAdvanced() {
+    const adv = document.getElementById('errorAdvanced');
+    if (adv) {
+        adv.classList.toggle('hidden');
+        if (!adv.classList.contains('hidden')) {
+            document.getElementById('errorIpInput').value = API_BASE || window.location.origin;
+        }
+    }
+}
+
+function updateApiBase() {
+    const newVal = document.getElementById('errorIpInput').value.trim();
+    if (newVal) {
+        API_BASE = newVal;
+        toast(`API_BASE updated to: ${API_BASE}`, 'success');
+        toggleErrorAdvanced();
+    }
+}
 
 const I18n = {
     lang: 'en',
@@ -988,6 +1007,14 @@ const Dashboard = {
         const alarm = document.getElementById('filterAlarm').value;
         const breachOnly = document.getElementById('filterBreachOnly')?.checked;
 
+        // 0. Update UI state (Breach button)
+        const activeBreaches = Breach.getActiveBreaches();
+        const endBtn = document.getElementById('endBreachBtn');
+        if (endBtn) {
+            if (activeBreaches.length > 0) endBtn.classList.remove('hidden');
+            else endBtn.classList.add('hidden');
+        }
+
         // 1. Filter Logs
         const filteredLogs = S.logs.filter(l => {
             const scp = S.scps[l.scp] || {};
@@ -1006,7 +1033,7 @@ const Dashboard = {
             const statHit = !status || ev.type === status || (status === 'Failed' && ev.type === 'BREACH'); // Breach is a failure
             const clsHit = !cls || scp.class === cls || (ev.scp === 'NUKE' && !cls) || (ev.type === 'BROADCAST' && !cls);
             const alarmHit = !alarm || (alarm === 'Breach' && ev.type === 'BREACH');
-            const breachHit = !breachOnly || ev.type === 'BREACH';
+            const breachHit = !breachOnly || ev.type === 'BREACH' || ev.type === 'CDC_RIOT' || ev.type === 'BREACH_END';
             return nameHit && statHit && clsHit && alarmHit && breachHit;
         }).map(ev => ({ ...ev, _type: 'event' }));
 
@@ -1042,6 +1069,8 @@ const Dashboard = {
         let icon = '📡';
         if (ev.type === 'WARHEAD') icon = '☢';
         if (ev.type === 'BREACH') icon = '⚠️';
+        if (ev.type === 'CDC_RIOT') icon = '🟠';
+        if (ev.type === 'BREACH_END') icon = '✔️';
 
         return `
     <div class="log-card event-card status-${type}">
@@ -1059,7 +1088,7 @@ const Dashboard = {
         <div class="event-status-box">
           ${ev.status}
         </div>
-        ${ev.type === 'BREACH' && ev.scp ? `
+        ${(ev.type === 'BREACH' || ev.type === 'BREACH_END') && ev.scp ? `
           <div class="scp-identity-mini class-${scp.class || ''}">
             <strong>SCP-${ev.scp}</strong> ${scp.name || ''}
           </div>
@@ -1074,7 +1103,26 @@ const Dashboard = {
     async deleteEvent(id) {
         //! IMPLEMENT OWN CONFIRM DIALOG FOR EVENTS
         try {
+            const ev = S.events.find(e => e.id === id);
+            if (!ev) return;
+
+            // Find linked event
+            let linkedId = null;
+            if (ev.type === 'BREACH' || ev.type === 'CDC_RIOT' || ev.type === 'BREACH_END') {
+                if (ev.linkedEventId) {
+                    linkedId = ev.linkedEventId;
+                } else {
+                    // If it's a BREACH or CDC_RIOT, find the BREACH_END that points to it
+                    const linked = S.events.find(e => e.type === 'BREACH_END' && e.linkedEventId === id);
+                    if (linked) linkedId = linked.id;
+                }
+            }
+
             await API.removeEvent(id);
+            if (linkedId) {
+                await API.removeEvent(linkedId);
+            }
+
             toast(I18n.t('toasts.event_deleted'));
             await loadAll();
             this.render();
@@ -1346,6 +1394,65 @@ const Breach = {
             await API.createEvent(payload);
             toast(I18n.t('toasts.breach_logged'), 'success');
             this.closeModal();
+            await loadAll();
+            Dashboard.render();
+        } catch (err) { toast(err.message, 'error'); }
+    },
+    async submitCDCRiot() {
+        const payload = {
+            type: 'CDC_RIOT',
+            researcherName: 'SITE-SECURITY',
+            researcherRank: 'AUTOMATED-ALERT',
+            status: 'CDC Riot / Civil Unrest',
+            createdAt: new Date().toISOString()
+        };
+        try {
+            await API.createEvent(payload);
+            toast(I18n.t('toasts.cdc_riot_logged'), 'success');
+            await loadAll();
+            Dashboard.render();
+        } catch (err) { toast(err.message, 'error'); }
+    },
+    showEndModal() {
+        const activeBreaches = this.getActiveBreaches();
+        const list = document.getElementById('activeBreachList');
+        if (!activeBreaches.length) {
+            list.innerHTML = `<p>${I18n.t('events.no_active_breaches') || 'No active breaches.'}</p>`;
+        } else {
+            list.innerHTML = activeBreaches.map(b => {
+                const scp = S.scps[b.scp] || {};
+                const name = b.type === 'CDC_RIOT' ? I18n.t('events.cdc_riot') : `<strong>SCP-${b.scp}</strong> ${scp.name || ''}`;
+                const cls = b.type === 'CDC_RIOT' ? 'class-cdc' : `class-${scp.class || ''}`;
+                return `
+                    <div class="scp-identity-mini ${cls} flex justify-between items-center" style="padding:10px">
+                        <span>${name}</span>
+                        <button class="btn btn-success btn-xs" onclick="Breach.submitEnd('${b.id}', '${b.scp || ''}')">${I18n.t('events.log_breach_end')}</button>
+                    </div>
+                `;
+            }).join('');
+        }
+        document.getElementById('breachEndModal').classList.remove('hidden');
+    },
+    closeEndModal() { document.getElementById('breachEndModal').classList.add('hidden'); },
+    getActiveBreaches() {
+        const breaches = S.events.filter(e => e.type === 'BREACH' || e.type === 'CDC_RIOT');
+        const endedIds = S.events.filter(e => e.type === 'BREACH_END').map(e => e.linkedEventId);
+        return breaches.filter(b => !endedIds.includes(b.id));
+    },
+    async submitEnd(breachId, scpNum) {
+        const payload = {
+            type: 'BREACH_END',
+            scp: scpNum,
+            linkedEventId: breachId,
+            researcherName: 'SITE-SECURITY',
+            researcherRank: 'AUTOMATED-ALERT',
+            status: 'Breach Terminated',
+            createdAt: new Date().toISOString()
+        };
+        try {
+            await API.createEvent(payload);
+            toast(I18n.t('toasts.breach_ended'), 'success');
+            this.closeEndModal();
             await loadAll();
             Dashboard.render();
         } catch (err) { toast(err.message, 'error'); }

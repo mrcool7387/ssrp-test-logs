@@ -53,6 +53,20 @@
                     <div id="errorType" style="font-weight: bold; color: var(--text-bright); font-size: 11px;">UNKNOWN_EXCEPTION</div>
                     <div id="errorMessage" style="font-size: 11px; color: var(--text-mid); margin-top: 4px; word-break: break-all;">No additional data provided by terminal.</div>
                 </div>
+
+                <!-- Advanced Override Section -->
+                <div id="errorAdvanced" class="hidden" style="margin-bottom: 20px; text-align: left; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 4px; border: 1px solid var(--border-2);">
+                    <label style="font-size: 10px; color: var(--text-mid); text-transform: uppercase; display: block; margin-bottom: 5px;">Override Site Server URL</label>
+                    <div class="flex gap-8">
+                        <input type="text" id="errorIpInput" style="flex: 1; background: var(--bg); border: 1px solid var(--border-2); color: var(--text); padding: 5px 10px; font-family: var(--font-mono); font-size: 12px; border-radius: 4px;" placeholder="http://127.0.0.1:3000">
+                        <button class="btn btn-primary btn-xs" onclick="updateApiBase()">APPLY</button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <a href="#" onclick="toggleErrorAdvanced()" style="font-size: 10px; color: var(--text-dim); text-decoration: none; text-transform: uppercase; letter-spacing: 1px;">[ Advanced Options ]</a>
+                </div>
+
                 <div class="flex gap-8" style="justify-content: center;">
                     <button class="btn btn-primary" onclick="window.location.reload()"><span data-i18n="app.system_online">RETRY CONNECTION</span></button>
                     <button class="btn btn-ghost" onclick="document.getElementById('errorOverlay').classList.add('hidden')">DISMISS</button>
@@ -77,6 +91,10 @@
             <div class="flex gap-8">
                 <button class="btn btn-warning btn-sm pulse" onclick="Breach.showModal()"><span
                         data-i18n="events.breach">⚠️ BREACH</span></button>
+                <button class="btn btn-orange btn-sm pulse" onclick="Breach.submitCDCRiot()"><span
+                        data-i18n="events.cdc_riot">🟠 CDC RIOT</span></button>
+                <button class="btn btn-success btn-sm hidden" id="endBreachBtn" onclick="Breach.showEndModal()"><span
+                        data-i18n="events.breach_end">✔️ BREACH END</span></button>
                 <button class="btn btn-info btn-sm" onclick="AlarmsMP.showModal()"><span
                         data-i18n="events.alarms_mp">events.alarms_mp</span></button>
                 <button class="btn btn-info btn-sm" onclick="ThreatMP.showModal()"><span
@@ -114,6 +132,25 @@
                         <button class="btn btn-danger" onclick="Breach.submit()" data-i18n="events.log_breach">⬛ LOG
                             BREACH</button>
                         <button class="btn btn-ghost" onclick="Breach.closeModal()"
+                            data-i18n="app.cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ Breach End Modal ════════════════════════════════════════════════════════════ -->
+        <div class="modal-overlay hidden" id="breachEndModal">
+            <div class="modal" style="border-top: 4px solid var(--success)">
+                <div class="modal-header" style="background:var(--success)">
+                    <span class="modal-title" style="color:#fff" data-i18n="events.breach_end_title">CONTAINMENT BREACH
+                        TERMINATION</span>
+                    <button class="btn btn-ghost btn-sm" style="color:#fff" onclick="Breach.closeEndModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p data-i18n="events.select_breach_to_end">Select an active breach to terminate:</p>
+                    <div id="activeBreachList" class="flex flex-col gap-8 mt-12"></div>
+                    <div class="flex justify-end gap-8 mt-12">
+                        <button class="btn btn-ghost" onclick="Breach.closeEndModal()"
                             data-i18n="app.cancel">Cancel</button>
                     </div>
                 </div>

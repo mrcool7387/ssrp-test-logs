@@ -249,6 +249,18 @@ body {
     box-shadow: 0 0 16px var(--accent-glow);
 }
 
+.btn-orange {
+    background: var(--cd);
+    border-color: var(--cd);
+    color: #fff;
+    font-weight: 700;
+}
+
+.btn-orange:hover {
+    background: #d4520f;
+    box-shadow: 0 0 16px rgba(232, 98, 26, .3);
+}
+
 .btn-success {
     border-color: var(--success);
     color: var(--success);
@@ -1293,6 +1305,17 @@ input[type="number"]::-webkit-inner-spin-button {
     animation: breachPulseCard 3s infinite;
 }
 
+.log-card.status-cdc_riot {
+    border-left-color: var(--cd);
+    background: rgba(232, 98, 26, 0.03);
+    animation: breachPulseCard 3s infinite;
+}
+
+.log-card.status-breach_end {
+    border-left-color: var(--success);
+    background: rgba(0, 188, 0, 0.03);
+}
+
 .log-card.status-warhead {
     border-left-color: var(--warning);
     background: rgba(184, 184, 0, 0.03);
@@ -1419,10 +1442,32 @@ input[type="number"]::-webkit-inner-spin-button {
     border-left-color: var(--keter);
 }
 
+.scp-identity-mini.class-cdc {
+    border-left-color: var(--cd);
+}
+
 .status-pill.broadcast {
     color: #fff;
     background: var(--info);
     border-color: var(--info);
+}
+
+.status-pill.breach {
+    color: #fff;
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.status-pill.breach_end {
+    color: #fff;
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.status-pill.cdc_riot {
+    color: #fff;
+    background: var(--cd);
+    border-color: var(--cd);
 }
 
 .alarm-badge {
@@ -1686,6 +1731,7 @@ input[type="number"]::-webkit-inner-spin-button {
     max-width: 560px;
     width: 100%;
     max-height: 80vh;
+    min-height: 40vh;
     overflow-y: auto;
     box-shadow: 0 0 40px var(--accent-glow);
 }
