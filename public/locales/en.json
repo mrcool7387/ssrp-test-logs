@@ -53,6 +53,8 @@
         "timer_awaiting": "AWAITING START",
         "timer_progress": "TEST IN PROGRESS",
         "timer_stopped": "TEST STOPPED",
+        "live_alert_status": "LIVE — Alert changes are being logged",
+        "live_alert_idle": "Changes auto-log when test is running",
         "manual_placeholder": "Enter manual log entry...",
         "log_btn": "Log",
         "casualties": {
@@ -111,7 +113,7 @@
         "threat_mp": "☣ THREAT",
         "cdc_mp": "🛡 CDC",
         "breach": "⚠️ BREACH",
-        "cdc_riot": "🟠 CDC RIOT",
+        "cdc_riot": "🟠 CLASS-D RIOT",
         "breach_end": "✔️ BREACH END",
         "nuke": "☢ NUKE",
         "broadcast": "📡 BROADCAST",
@@ -162,5 +164,19 @@
         "failed": "Failed",
         "breach": "BREACH",
         "warhead": "WARHEAD"
+    },
+    "substatus": {
+        "CD back to CDC": "CD back to CDC",
+        "CD Terminated": "CD Terminated",
+        "Other": "Other",
+        "Site Alarm": "Site Alarm",
+        "Other Breach": "Other Breach",
+        "Security Risk": "Security Risk",
+        "Technical Failure": "Technical Failure",
+        "Inactivity": "Inactivity",
+        "SCP Breach": "SCP Breach",
+        "All Personnel Died": "All Personnel Died",
+        "Researcher Died": "Researcher Died",
+        "Useless Test Data": "Useless Test Data"
     }
 }

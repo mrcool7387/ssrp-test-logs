@@ -53,6 +53,8 @@
         "timer_awaiting": "WARTE AUF START",
         "timer_progress": "TEST LÄUFT",
         "timer_stopped": "TEST GESTOPPT",
+        "live_alert_status": "LIVE — Alertänderungen werden protokolliert",
+        "live_alert_idle": "Änderungen werden automatisch protokolliert, wenn der Test läuft",
         "manual_placeholder": "Manuellen Eintrag eingeben...",
         "log_btn": "Log",
         "casualties": {
@@ -111,9 +113,9 @@
         "threat_mp": "☣ BEDROHUNG",
         "cdc_mp": "🛡 CDC",
         "breach": "⚠️ AUSBRUCH",
-        "cdc_riot": "🟠 CDC AUFSTAND",
+        "cdc_riot": "🟠 KLASSE-D AUFSTAND",
         "breach_end": "✔️ AUSBRUCH ENDE",
-        "nuke": "☢ ATOMWREACH",
+        "nuke": "☢ ATOMWAFFE",
         "broadcast": "📡 DURCHSAGE",
         "alarms_title": "ALARMSTEUERUNG",
         "threat_title": "BEDROHUNGSSTUFE STEUERUNG",
@@ -162,5 +164,19 @@
         "failed": "Fehlgeschlagen",
         "breach": "AUSBRUCH",
         "warhead": "ATOMWAFFE"
+    },
+    "substatus": {
+        "CD back to CDC": "CD zurück zur CDC",
+        "CD Terminated": "CD terminiert",
+        "Other": "Andere",
+        "Site Alarm": "Standort-Alarm",
+        "Other Breach": "Anderer Ausbruch",
+        "Security Risk": "Sicherheitsrisiko",
+        "Technical Failure": "Technisches Versagen",
+        "Inactivity": "Inaktivität",
+        "SCP Breach": "SCP-Ausbruch",
+        "All Personnel Died": "Alle Mitarbeiter gestorben",
+        "Researcher Died": "Forscher gestorben",
+        "Useless Test Data": "Unbrauchbare Testdaten"
     }
 }

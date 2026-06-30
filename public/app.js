@@ -115,7 +115,7 @@ const CDC_OPTS = [
 const SUBSTATUS_MAP = {
     Success: ['CD back to CDC', 'CD Terminated', 'Other'],
     Aborted: ['Site Alarm', 'Other Breach', 'Security Risk', 'Technical Failure', 'Inactivity', 'Other'],
-    Failed: ['SCP Breach', 'All Personnel Died', 'Researcher Died', 'Unusefull Test Data', 'Other']
+    Failed: ['SCP Breach', 'All Personnel Died', 'Researcher Died', 'Useless Test Data', 'Other']
 };
 
 const ALERT_CSS_MAP = {
@@ -315,8 +315,8 @@ const Alerts = {
         if (dot) {
             dot.classList.toggle('inactive', !running);
             if (status) status.textContent = running
-                ? 'LIVE — Alert changes are being logged'
-                : 'Changes auto-log when test is running';
+                ? I18n.t('form.live_alert_status')
+                : I18n.t('form.live_alert_idle');
         }
         const bar = document.getElementById('quickAlertBar');
         if (bar) bar.classList.toggle('live-active', running);
@@ -572,7 +572,7 @@ const Timeline = {
 
     addEvent(event, type = 'event', ts) {
         const timestamp = ts || new Date().toISOString();
-        const entry = { event, timestamp };
+        const entry = { event, timestamp, type };
 
         if (type === 'manual') {
             S.w.manualLogs.push({ text: event, timestamp });
@@ -617,7 +617,15 @@ const Timeline = {
         const feed = document.getElementById('activityFeed');
         if (!feed) return;
         const all = [
-            ...S.w.timeline.map(e => ({ ...e, type: e.event.includes('CHANGED') || e.event.includes('GEÄNDERT') ? 'alert' : e.event === 'Test started' ? 'start' : e.event === 'Test stopped' ? 'end' : 'event' })),
+            ...S.w.timeline.map(e => {
+                if (e.type) return e;
+                // Fallback for old logs
+                let type = 'event';
+                if (e.event.includes('CHANGED') || e.event.includes('GEÄNDERT')) type = 'alert';
+                else if (e.event === 'Test started' || e.event === 'Test gestartet') type = 'start';
+                else if (e.event === 'Test stopped' || e.event === 'Test gestoppt') type = 'end';
+                return { ...e, type };
+            }),
             ...S.w.manualLogs.map(e => ({ event: e.text, timestamp: e.timestamp, type: 'manual' }))
         ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
@@ -755,7 +763,7 @@ const Form = {
         section.classList.remove('hidden');
         const colorMap = { Success: 'green', Aborted: 'yellow', Failed: 'red' };
         bar.innerHTML = buildSegBar('segSubStatus',
-            opts.map(o => ({ v: o, l: o, c: colorMap[status] || 'muted' })),
+            opts.map(o => ({ v: o, l: 'substatus.' + o, c: colorMap[status] || 'muted' })),
             S.w.finalSubStatus, 'Form.setSubStatus(');
     },
 
@@ -1147,7 +1155,7 @@ const Dashboard = {
         <span class="card-scp-num">SCP-${log.scp || '???'}</span>
         <div class="card-badges">
           ${scp.class ? `<span class="class-badge ${scp.class}">${scp.class.toUpperCase()}</span>` : ''}
-          <span class="status-pill ${status}">${log.finalStatus}${log.finalSubStatus ? ` — ${log.finalSubStatus}` : ''}</span>
+          <span class="status-pill ${status}">${I18n.t('statuses.' + status)}${log.finalSubStatus ? ` — ${I18n.t('substatus.' + log.finalSubStatus)}` : ''}</span>
         </div>
       </div>
       <div class="log-card-body">
@@ -1216,9 +1224,14 @@ const Detail = {
         const classStr = (scp.class || '');
 
         const allEvents = [
-            ...(log.timeline || []).map(e => ({
-                ...e, type: e.event.includes('CHANGED') ? 'alert' : e.event.includes('stopped') ? 'end' : 'event'
-            })),
+            ...(log.timeline || []).map(e => {
+                if (e.type) return e;
+                let type = 'event';
+                if (e.event.includes('CHANGED') || e.event.includes('GEÄNDERT')) type = 'alert';
+                else if (e.event.includes('started') || e.event.includes('gestartet')) type = 'start';
+                else if (e.event.includes('stopped') || e.event.includes('gestoppt')) type = 'end';
+                return { ...e, type };
+            }),
             ...(log.manualLogs || []).map(e => ({ event: e.text, timestamp: e.timestamp, type: 'manual' }))
         ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
@@ -1251,7 +1264,7 @@ const Detail = {
           </div>
         </div>
         <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-          <span class="status-pill ${status}">${I18n.t('statuses.' + status) || log.finalStatus}${log.finalSubStatus ? ` — ${log.finalSubStatus}` : ''}</span>
+          <span class="status-pill ${status}">${I18n.t('statuses.' + status) || log.finalStatus}${log.finalSubStatus ? ` — ${I18n.t('substatus.' + log.finalSubStatus)}` : ''}</span>
           <span style="font-size:11px;color:var(--text-dim)">${date}</span>
         </div>
       </div>` : ''}
